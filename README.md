@@ -13,6 +13,7 @@ creative-playground/
 ├── styles.css          static Tailwind + custom CSS + accessibility options + @font-face
 ├── sw.js               service worker — precaches everything
 ├── manifest.json       PWA manifest (installable to home screen)
+├── vercel.json         host config — stops the CDN caching sw.js (see below)
 ├── tools/check-classes.js   dev check: every Tailwind class used exists in styles.css
 ├── icon-192.png / icon-512.png / icon-maskable-512.png
 ├── apple-touch-icon.png    180px icon iOS uses for the home screen
@@ -86,6 +87,11 @@ the cache). Without that prompt an updated app sat unused until the next cold st
 `CORE_ASSETS` and `OPTIONAL_ASSETS` are split on purpose: if one of the six core files fails to
 fetch, the install fails and the browser keeps the previous working version rather than
 activating a half-cached app. Icons and the font are optional — a missing icon is cosmetic.
+
+**`sw.js` must not be cached by your CDN.** The browser re-fetches it to discover updates, so a
+CDN serving a cached copy means no device ever sees a new version — you bump `CACHE_VERSION`
+and nothing happens anywhere. `vercel.json` sets `Cache-Control: no-store` on `sw.js` for that
+reason. On any other host, do the equivalent before you rely on updates reaching devices.
 
 ### Dev checks
 No build step means no compiler to catch mistakes, so three cheap checks stand in:
