@@ -1,10 +1,11 @@
 // Creative Playground service worker
 // Precaches the entire app shell so every activity works with no connection.
-// Bump CACHE_VERSION whenever you change app.js, styles.css, or index.html.
+// Bump CACHE_VERSION whenever you change any precached file - app.js,
+// styles.css, index.html, the manifest, the icons or the font.
 // Open pages then show a "A new version is ready / Reload" prompt rather than
 // waiting for the next cold start.
 
-const CACHE_VERSION = 'cp-v4';
+const CACHE_VERSION = 'cp-v5';
 
 // Without every one of these the app does not run offline, so a failure to
 // cache any of them must fail the install rather than leave a half-cached

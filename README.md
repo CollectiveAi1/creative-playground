@@ -3,7 +3,7 @@
 **Fully offline.** No CDN, no network calls, no server, no build step. Every asset ships in
 this folder: React and ReactDOM are vendored locally, the app is plain JavaScript (no JSX, no
 runtime compiler), Tailwind is a static stylesheet of only the classes used, and the font is
-bundled. Total size: ~550 KB, of which ~130 KB is the icon set and ~140 KB is React.
+bundled. Total size: ~575 KB, of which ~178 KB is the icon set and ~140 KB is React.
 
 ## Files
 ```
@@ -15,6 +15,8 @@ creative-playground/
 ├── manifest.json       PWA manifest (installable to home screen)
 ├── vercel.json         host config — stops the CDN caching sw.js (see below)
 ├── tools/check-classes.js   dev check: every Tailwind class used exists in styles.css
+├── tools/build-icons.py     regenerates the icon set from art/icon-source.png
+├── art/icon-source.png      the icon artwork the four PNGs below are cut from
 ├── icon-192.png / icon-512.png / icon-maskable-512.png
 ├── apple-touch-icon.png    180px icon iOS uses for the home screen
 ├── vendor/react.js, vendor/react-dom.js
@@ -71,11 +73,22 @@ blocks a low-vision child or parent from zooming at all (WCAG 1.4.4). Double-tap
 controls is suppressed the right way instead, with `touch-action` in `styles.css`.
 
 If you replace the icons, keep the maskable one's artwork inside the middle 80% — Android crops
-maskable icons to a circle, squircle or rounded square depending on the launcher.
+maskable icons to a circle, squircle or rounded square depending on the launcher. The current
+maskable icon insets its tile to 75% rather than 80%, because the wordmark sits low in the
+artwork where the safe circle has already narrowed, and 80% clipped it.
+
+All four icons are full-bleed opaque squares with no transparency. That is deliberate: every
+platform applies its own mask, and iOS renders transparency as **black**, so a transparent
+corner becomes a black corner on the home screen.
+
+**Changing the icon does not update an app someone has already installed.** iOS and Android
+copy the icon onto the home screen at install time and never re-read it. Existing installs keep
+the old picture until they are removed and re-added; new installs get the new one.
 
 ### Updating the app later
 1. Edit files.
-2. Bump `CACHE_VERSION` in `sw.js` (e.g. `cp-v4` → `cp-v5`).
+2. Bump `CACHE_VERSION` in `sw.js` (e.g. `cp-v5` → `cp-v6`). Any precached file
+   counts — the icons and the manifest, not just `app.js`.
 3. If you added a file, add it to `CORE_ASSETS` or `OPTIONAL_ASSETS` in `sw.js`, or it will
    not be there offline.
 
@@ -109,6 +122,16 @@ Tailwind, so a class that was never added to it does nothing at all — silently
 anywhere. The checker extracts every string literal from `app.js`, keeps the tokens that look
 like Tailwind classes, and fails if any of them has no selector in `styles.css`. It currently
 covers 270 classes. It caught a `to-pink-400` gradient that was fading to transparent.
+
+To regenerate the icons after editing `art/icon-source.png`:
+
+```bash
+python3 tools/build-icons.py
+```
+
+It needs Pillow (`pip3 install Pillow`) and is an authoring tool, not a build step — the
+committed PNGs are what ship, and nothing at run time needs Python. Re-running it on unchanged
+art reproduces the committed files byte for byte.
 
 ## What works with no connection
 Everything. Drawing, all 10 games, all 4 illustrated stories, story writing, stickers, the
